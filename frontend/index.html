@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Photo Editor</title>
+  <link rel="icon" href="image/o-letter.png" type="image/png" sizes="16x16">
+  
+  <!-- External Styles -->
+  <link rel="stylesheet" href="./css/reset.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Julius+Sans+One|Megrim|Roboto:400,700" rel="stylesheet">
+
+  <!-- External Scripts -->
+  <script src="https://code.jquery.com/jquery-3.4.1.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+  <script src="js/script.js"></script>
+
+  <!-- Inline Styles for Enhanced UI -->
+  <style>
+    body { 
+      background: linear-gradient(135deg, #1a1a1a, #2d2d2d); 
+      color: #fff; 
+      font-family: 'Roboto', sans-serif; 
+      margin: 0; 
+      padding: 0; 
+    }
+    nav { 
+      position: sticky; 
+      top: 0; 
+      background: linear-gradient(to right, #000, #333); 
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.5); 
+      z-index: 1000; 
+    }
+    .nav-wrapper { padding: 0 20px; }
+    .brand-logo { 
+      font-family: 'Megrim', cursive; 
+      font-size: 2.5rem; 
+      color: #fff; 
+      transition: color 0.3s ease; 
+    }
+    .brand-logo:hover { color: #00e676; }
+    .desc { 
+      font-size: 1.3rem; 
+      color: #bbb; 
+      text-align: center; 
+      margin: 20px 0; 
+      animation: fadeIn 1s ease-in; 
+    }
+    .button {
+      position: relative; 
+      padding: 15px 30px; 
+      background: linear-gradient(45deg, #444, #666); 
+      border-radius: 10px; 
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); 
+      transition: all 0.3s ease; 
+      display: inline-block; 
+      overflow: hidden;
+    }
+    .button:hover { 
+      transform: translateY(-5px); 
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5); 
+      background: linear-gradient(45deg, #00e676, #00c853); 
+    }
+    .button__text { 
+      color: #fff; 
+      font-weight: 700; 
+      font-size: 1.1rem; 
+      z-index: 1; 
+      position: relative; 
+    }
+    .button__mask {
+      position: absolute; 
+      top: 0; 
+      left: -100%; 
+      width: 100%; 
+      height: 100%; 
+      background: rgba(255, 255, 255, 0.2); 
+      transition: left 0.4s ease;
+    }
+    .button:hover .button__mask { left: 0; }
+    .section { padding: 40px; min-height: 100vh; }
+    .split { 
+      height: 100%; 
+      width: 50%; 
+      position: fixed; 
+      top: 0; 
+      overflow-x: hidden; 
+    }
+    .left { left: 0; background: #222; } 
+    .right { right: 0; background: #2a2a2a; }
+    .centered { 
+      position: absolute; 
+      top: 50%; 
+      left: 50%; 
+      transform: translate(-50%, -50%); 
+      text-align: center; 
+    }
+    .hover-move {
+  transition: transform 0.3s ease;
+}
+.hover-move:hover {
+  transform: translateY(-10px) rotate(2deg); /* Lifts up 10px and tilts slightly */
+}
+    .fontst { 
+      font-size: 2.5rem; 
+      font-weight: 700; 
+      color: #00e676; 
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5); 
+    }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  </style>
+
+  <!-- JavaScript -->
+  <script>
+    // Page visibility toggle
+    function show(shown) {
+      const pages = ['index', 'fogg_removal', 'blur_to_hd', 'face_aging', 'image_to_map', 'object_removal', 'show_image'];
+      pages.forEach(page => document.getElementById(page).style.display = page === shown ? 'block' : 'none');
+      return false;
+    }
+
+    // Authentication check and back button disable
+    function checking() {
+      console.log("Checking login status...");
+      if (sessionStorage.getItem("loggedIn") !== "true") {
+        window.location.href = "login.html";
+      } else {
+        // Disable back button by pushing state repeatedly
+        
+      }
+    }
+
+    // Logout function
+    function logout() {
+      sessionStorage.removeItem("loggedIn");
+      window.location.href = "login.html";
+    }
+
+    // Initialize on load
+    document.addEventListener('DOMContentLoaded', () => {
+      checking();
+      M.Dropdown.init(document.querySelectorAll('.dropdown-trigger'));
+    });
+  </script>
+</head>
+
+<body onload="return show('index');">
+  <!-- Index Page -->
+  <div id="index" class="section">
+    <nav class="black">
+      <div class="nav-wrapper">
+        <a href="#" class="brand-logo center" onclick="return show('index');">
+          AI Image Edit<img src="image/o-letter.png" style="height: 25px; width: 30px; vertical-align: middle;">r
+        </a>
+        <ul class="right">
+          <li><a class="dropdown-trigger" href="#" data-target="userDropdown"><i class="material-icons">account_circle</i></a></li>
+          <ul id="userDropdown" class="dropdown-content black">
+            <li><a class="white-text center" onclick="logout()">Logout</a></li>
+          </ul>
+        </ul>
+      </div>
+    </nav>
+    <div class="desc">"Enhance your photos with cutting-edge AI"</div>
+    <div class="row center" style="margin-top: 10%;">
+      <a href="#" onclick="return show('fogg_removal');"><div class="button"><span class="button__mask"></span><span class="button__text">Remove Fog</span></div></a>
+      <a href="#" onclick="return show('blur_to_hd');"><div class="button" style="margin-left: 20px;"><span class="button__mask"></span><span class="button__text">Blur to HD</span></div></a>
+      <a href="#" onclick="return show('image_to_map');"><div class="button" style="margin-left: 20px;"><span class="button__mask"></span><span class="button__text">Image to Map</span></div></a>
+    </div>
+    <div class="center" style="margin-top: 5%;">
+      <img src="image/abc.jpg" alt="Sample Image" class="responsive-img  siri-bar" style="border-radius: 10px; max-width: 80%; height: 10%;">
+      <!-- <div ></div> -->
+
+      
+    </div>
+  </div>
+
+  <!-- Fogg Removal Section -->
+  <div id="fogg_removal" class="section" style="display: none;">
+    <nav class="black">
+      <div class="nav-wrapper">
+        <a href="#" class="brand-logo" onclick="return show('index');">AI Image Edit<img src="image/o-letter.png" style="height: 25px; width: 30px;">r</a>
+        <ul class="right hide-on-med-and-down">
+          <li><a href="#" onclick="return show('index');">Home <i class="material-icons right">home</i></a></li>
+          <li><a class="dropdown-trigger" href="#" data-target="dropdown1"><i class="material-icons right">account_circle</i></a></li>
+          <ul id="dropdown1" class="dropdown-content black">
+            <li><a class="white-text center" onclick="logout()">Logout</a></li>
+          </ul>
+        </ul>
+      </div>
+    </nav>
+    <div class="center fontst">Remove Fog</div>
+    <div class="desc">Clear up your photos instantly</div>
+    <div class="row center" style="margin-top: 4%;">
+      <div class="button"><span class="button__mask"></span><span class="button__text" onclick="sendFile('fogg_removal'); return show('show_image');">Upload</span></div>
+    </div>
+  </div>
+
+  <!-- Blur to HD Section -->
+  <div id="blur_to_hd" class="section" style="display: none;">
+    <nav class="black">
+      <div class="nav-wrapper">
+        <a href="#" class="brand-logo" onclick="return show('index');">AI Image Edit<img src="image/o-letter.png" style="height: 5px; width: 7px;">r</a>
+        <ul class="right hide-on-med-and-down">
+          <li><a href="#" onclick="return show('index');">Home <i class="material-icons right">home</i></a></li>
+          <li><a class="dropdown-trigger" href="#" data-target="dropdown2"><i class="material-icons right">account_circle</i></a></li>
+          <ul id="dropdown2" class="dropdown-content black">
+            <li><a class="white-text center" onclick="logout()">Logout</a></li>
+          </ul>
+        </ul>
+      </div>
+    </nav>
+    <div class="center fontst">Blur to HD</div>
+    <div class="desc">Sharpen your blurry images</div>
+    <div class="row center" style="margin-top: 4%;">
+      <div class="button"><span class="button__mask"></span><span class="button__text" onclick="sendFile('blur_to_hd'); return show('show_image');">Upload</span></div>
+    </div>
+  </div>
+
+  <!-- Face Aging Section -->
+  <div id="face_aging" class="section" style="display: none;">
+    <nav class="black">
+      <div class="nav-wrapper">
+        <a href="#" class="brand-logo" onclick="return show('index');">AI Image Edit<img src="image/o-letter.png" style="height: 5px; width: 7px;">r</a>
+        <ul class="right hide-on-med-and-down">
+          <li><a href="#" onclick="return show('index');">Home <i class="material-icons right">home</i></a></li>
+          <li><a class="dropdown-trigger" href="#" data-target="dropdown3"><i class="material-icons right">account_circle</i></a></li>
+          <ul id="dropdown3" class="dropdown-content black">
+            <li><a class="white-text center" onclick="logout()">Logout</a></li>
+          </ul>
+        </ul>
+      </div>
+    </nav>
+    <div class="center fontst">Face Aging</div>
+    <div class="desc">See yourself in the future</div>
+    <div class="row center" style="margin-top: 4%;">
+      <div class="button"><span class="button__mask"></span><span class="button__text" onclick="sendFile('face_aging'); return show('show_image');">Upload</span></div>
+    </div>
+  </div>
+
+  <!-- Image to Map Section -->
+  <div id="image_to_map" class="section" style="display: none;">
+    <nav class="black">
+      <div class="nav-wrapper">
+        <a href="#" class="brand-logo" onclick="return show('index');">AI Image Edit<img src="image/o-letter.png" style="height: 5px; width: 7px;">r</a>
+        <ul class="right hide-on-med-and-down">
+          <li><a href="#" onclick="return show('index');">Home <i class="material-icons right">home</i></a></li>
+          <li><a class="dropdown-trigger" href="#" data-target="dropdown4"><i class="material-icons right">account_circle</i></a></li>
+          <ul id="dropdown4" class="dropdown-content black">
+            <li><a class="white-text center" onclick="logout()">Logout</a></li>
+          </ul>
+        </ul>
+      </div>
+    </nav>
+    <div class="center fontst">Image to Map</div>
+    <div class="desc">Transform images into maps</div>
+    <div class="row center" style="margin-top: 4%;">
+      <div class="button"><span class="button__mask"></span><span class="button__text" onclick="sendFile('image_to_map'); return show('show_image');">Upload</span></div>
+    </div>
+  </div>
+
+  <!-- Object Removal Section -->
+  <div id="object_removal" class="section" style="display: none;">
+    <nav class="black">
+      <div class="nav-wrapper">
+        <a href="#" class="brand-logo" onclick="return show('index');">AI Image Edit<img src="image/o-letter.png" style="height: 5px; width: 7px;">r</a>
+        <ul class="right hide-on-med-and-down">
+          <li><a href="#" onclick="return show('index');">Home <i class="material-icons right">home</i></a></li>
+          <li><a class="dropdown-trigger" href="#" data-target="dropdown5"><i class="material-icons right">account_circle</i></a></li>
+          <ul id="dropdown5" class="dropdown-content black">
+            <li><a class="white-text center" onclick="logout()">Logout</a></li>
+          </ul>
+        </ul>
+      </div>
+    </nav>
+    <div class="center fontst">Object Removal</div>
+    <div class="desc">Erase unwanted objects</div>
+    <div class="row center" style="margin-top: 4%;">
+      <div class="button"><span class="button__mask"></span><span class="button__text" onclick="sendFile('object_removal'); return show('show_image');">Upload</span></div>
+    </div>
+  </div>
+
+  <!-- Show Image Section -->
+  <div id="show_image" style="display: none;">
+    <nav class="black">
+      <div class="nav-wrapper">
+        <a href="#" class="brand-logo" onclick="return show('index');">AI Image Edit<img src="image/o-letter.png" style="height: 25px; width: 30px;">r</a>
+        <ul class="right hide-on-med-and-down">
+          <li><a href="#" onclick="return show('index');">Home <i class="material-icons right">home</i></a></li>
+          <li><a class="dropdown-trigger" href="#" data-target="dropdown6"><i class="material-icons right">account_circle</i></a></li>
+          <ul id="dropdown6" class="dropdown-content black">
+            <li><a class="white-text center" onclick="logout()">Logout</a></li>
+          </ul>
+        </ul>
+
+        
+        <ul class="text-align-center m-auto">
+              <!-- <div class=""> -->
+               
+                <span class="fs-2" style="display: flex; justify-content: end; width: 20%; margin: auto; font-size:x-large" onclick="sendFile('blur_to_hd'); return show('show_image');">Upload</span>
+              <!-- </div> -->
+          </ul>
+        </ul>
+      </div>
+    </nav>
+    <div class="split left">
+      <div class="centered">
+        <img id="input_image" class="responsive-img" width="50%" style="border-radius: 10px;">
+        <div style="padding-top: 20px; font-size: 1.2rem;">Original Image</div>
+      </div>
+    </div>
+    <div class="split right">
+      <div class="centered">
+        <img id="output_image" class="responsive-img" width="50%" style="border-radius: 10px;">
+        <div style="padding-top: 20px; font-size: 1.2rem;">Generated Image</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Form -->
+  <form style="display: none;" enctype="multipart/form-data" id="form">
+    <input type="file" name="image" id="input_handle">
+    <input type="text" id="type" name="type">
+  </form>
+
+
+
+
+
+
+  <style>
+   
+    .siri-bar {
+      width: 30%;
+      /* height: 2px; */
+      height: 100px !important;
+      background: linear-gradient(90deg, #ff3d00, #ffea00, #00e676, #0091ea);
+      border-radius: 10px;
+      transition: width 1s ease-in-out;
+    }
+    .siri-bar:hover {
+      width: 100%;
+      height: 100px !important;
+    }
+  </style>
+   
+</body>
+</html>
